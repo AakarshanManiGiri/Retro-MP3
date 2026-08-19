@@ -1,0 +1,1090 @@
+/* ==========================================================================
+   WINAMP 2.91 - RETRO SKEUOMORPHIC STYLESHEET
+   Accurate 90s/00s Brushed Metal UI with LCD/VFD Green Displays & 3D Bevels
+   ========================================================================== */
+
+/* --- CSS Variables & Design Tokens --- */
+:root {
+    --winamp-width: 275px;
+    
+    /* Frame & Bevel Palette */
+    --frame-bg-start: #242438;
+    --frame-bg-end: #181826;
+    --frame-scanline-light: #2A2A42;
+    --frame-scanline-dark: #1A1A28;
+    
+    --bevel-highlight-bright: #E4E4F4;
+    --bevel-highlight-mid: #A8A8C0;
+    --bevel-shadow-dark: #0D0D14;
+    --bevel-shadow-deep: #050508;
+    --brass-trim: #C2A45D;
+    --brass-trim-dark: #7A6432;
+    
+    /* Display / Screen Colors */
+    --display-bg: #000000;
+    --lcd-green: #00FF00;
+    --lcd-green-glow: rgba(0, 255, 0, 0.45);
+    --lcd-green-dim: #004400;
+    --lcd-amber: #FFB000;
+    --lcd-red: #FF3300;
+    --lcd-orange: #FF9900;
+    
+    /* Playlist Colors */
+    --pl-bg: #000000;
+    --pl-text: #00FF00;
+    --pl-active-bg: #000080;
+    --pl-active-text: #FFFFFF;
+    --pl-active-time: #FF9900;
+    --pl-hover-bg: #141438;
+    
+    /* Button & Slider Metallic Gradient */
+    --btn-metal-top: #52526E;
+    --btn-metal-mid: #323246;
+    --btn-metal-bottom: #20202E;
+    --btn-border-light: #8888AA;
+    --btn-border-dark: #12121A;
+    
+    /* Fonts */
+    --font-vfd: 'Share Tech Mono', 'Courier New', monospace;
+    --font-pixel: 'VT323', 'Courier New', monospace;
+    --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, "MS Sans Serif", sans-serif;
+}
+
+/* --- Global Reset & Workspace Backdrop --- */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+html, body {
+    width: 100%;
+    min-height: 100vh;
+    background: radial-gradient(circle at center, #1b2838 0%, #0d131a 100%);
+    background-attachment: fixed;
+    color: #C0C0D0;
+    font-family: var(--font-ui);
+    font-size: 11px;
+    line-height: 1.2;
+    overflow-x: hidden;
+}
+
+.winamp-workspace {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    padding: 0;
+    overflow: auto;
+}
+
+body.winamp-dragging {
+    cursor: grabbing !important;
+    user-select: none !important;
+}
+
+/* App Container */
+.winamp-container {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+}
+
+/* ==========================================================================
+   GENERIC WINAMP WINDOW CHASSIS & BEVELS
+   ========================================================================== */
+.winamp-window {
+    width: var(--winamp-width);
+    background: repeating-linear-gradient(
+        to bottom,
+        var(--frame-scanline-light) 0px,
+        var(--frame-scanline-light) 1px,
+        var(--frame-scanline-dark) 2px,
+        var(--frame-scanline-dark) 3px
+    );
+    border-top: 2px solid var(--bevel-highlight-bright);
+    border-left: 2px solid var(--bevel-highlight-mid);
+    border-right: 2px solid var(--bevel-shadow-dark);
+    border-bottom: 2px solid var(--bevel-shadow-deep);
+    box-shadow: inset 1px 1px 0px rgba(255, 255, 255, 0.15),
+                inset -1px -1px 0px rgba(0, 0, 0, 0.4),
+                0 8px 24px rgba(0, 0, 0, 0.65);
+    position: absolute;
+    box-sizing: border-box;
+    will-change: left, top;
+}
+
+/* --- Window Shade Mode (Collapsed Height) --- */
+.winamp-window.window-shade {
+    height: 18px !important;
+    min-height: 18px !important;
+    max-height: 18px !important;
+    overflow: hidden !important;
+}
+
+.winamp-window.window-shade .window-body {
+    display: none !important;
+}
+
+.winamp-window.window-shade .btn-mode {
+    transform: rotate(180deg);
+}
+
+/* Inner gold-ish trim line */
+.winamp-window::before {
+    content: '';
+    position: absolute;
+    top: 1px;
+    left: 1px;
+    right: 1px;
+    bottom: 1px;
+    border: 1px solid var(--brass-trim-dark);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.window-body {
+    padding: 4px 6px 6px 6px;
+    position: relative;
+    z-index: 2;
+}
+
+/* ==========================================================================
+   WINDOW TITLEBARS & DRAG PHYSICS
+   ========================================================================== */
+.window-titlebar {
+    height: 14px;
+    background: linear-gradient(90deg, #101032 0%, #202058 35%, #2A2A70 70%, #181840 100%);
+    border-bottom: 1px solid #0A0A18;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 3px;
+    cursor: move;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-app-region: drag;
+    position: relative;
+    z-index: 3;
+}
+
+.window-titlebar:active {
+    cursor: grabbing;
+}
+
+/* Electron Non-Draggable Interactive Controls */
+.no-drag,
+.winamp-win-btn,
+.window-controls,
+.winamp-toggle-btn,
+.transport-btn,
+.mode-btn,
+.eq-toggle-btn,
+.pl-btn,
+.pl-mini-btn,
+.winamp-slider,
+.winamp-select,
+.playlist-container,
+.playlist-item,
+.resize-grip,
+.timer-container,
+.spectrum-box,
+.marquee-container,
+.eq-curve-screen,
+.slider-track-wrap,
+.eq-vertical-track-wrap {
+    -webkit-app-region: no-drag;
+}
+
+.titlebar-left {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow: hidden;
+}
+
+.winamp-lightning-icon,
+.winamp-eq-icon,
+.winamp-pl-icon {
+    font-size: 9px;
+    line-height: 1;
+    color: #FFE600;
+    filter: drop-shadow(0 0 2px #FFCC00);
+}
+
+.window-title {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: #D6D6EA;
+    text-shadow: 1px 1px 0px #000;
+    white-space: nowrap;
+}
+
+.window-controls {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.winamp-win-btn {
+    width: 9px;
+    height: 9px;
+    font-size: 7px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, #444460 0%, #242438 100%);
+    border-top: 1px solid #78789A;
+    border-left: 1px solid #78789A;
+    border-right: 1px solid #101018;
+    border-bottom: 1px solid #101018;
+    color: #C0C0D4;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0;
+}
+
+.winamp-win-btn:active {
+    border-top: 1px solid #101018;
+    border-left: 1px solid #101018;
+    border-right: 1px solid #78789A;
+    border-bottom: 1px solid #78789A;
+    background: #181824;
+    color: #FFFFFF;
+}
+
+/* ==========================================================================
+   1. MAIN PLAYER WINDOW SPECIFICS
+   ========================================================================== */
+.main-display-section {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 5px;
+}
+
+/* Left LCD Black Screen */
+.lcd-screen {
+    flex: 1;
+    background: var(--display-bg);
+    border-top: 2px solid var(--bevel-shadow-deep);
+    border-left: 2px solid var(--bevel-shadow-dark);
+    border-right: 1px solid var(--bevel-highlight-mid);
+    border-bottom: 1px solid var(--bevel-highlight-bright);
+    padding: 3px 4px 4px 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    box-shadow: inset 1px 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+.lcd-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 34px;
+    gap: 4px;
+}
+
+/* Play/Pause LED indicators */
+.playback-indicator-group {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    width: 10px;
+}
+
+.indicator-led {
+    font-size: 7px;
+    color: var(--lcd-green-dim);
+    line-height: 1;
+    text-align: center;
+}
+
+.indicator-led.active {
+    color: var(--lcd-green);
+    text-shadow: 0 0 5px var(--lcd-green);
+}
+
+/* 7-Segment Digital Clock */
+.timer-container {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+}
+
+.timer-minus {
+    width: 4px;
+    font-family: var(--font-vfd);
+    font-size: 14px;
+    color: var(--lcd-green);
+    line-height: 1;
+}
+
+.digital-clock {
+    font-family: var(--font-vfd);
+    font-size: 26px;
+    font-weight: bold;
+    color: var(--lcd-green);
+    text-shadow: 0 0 6px var(--lcd-green-glow);
+    letter-spacing: 1px;
+    line-height: 1;
+}
+
+/* Spectrum Box */
+.spectrum-box {
+    width: 76px;
+    height: 34px;
+    background: #020202;
+    border: 1px solid #181818;
+    position: relative;
+    overflow: hidden;
+}
+
+#canvas-spectrum {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: pixelated;
+}
+
+/* Track Title Marquee Box */
+.marquee-container {
+    height: 16px;
+    background: #050505;
+    border: 1px solid #141414;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.track-marquee {
+    display: inline-block;
+    white-space: nowrap;
+    position: absolute;
+    will-change: transform;
+    animation: marquee-scroll 18s linear infinite;
+}
+
+.marquee-text {
+    font-family: var(--font-pixel);
+    font-size: 15px;
+    color: var(--lcd-green);
+    text-shadow: 0 0 4px var(--lcd-green-glow);
+    letter-spacing: 0.5px;
+}
+
+@keyframes marquee-scroll {
+    0% { transform: translateX(100%); }
+    100% { transform: translateX(-100%); }
+}
+
+/* Audio Specs: KBPS, KHZ, STEREO/MONO */
+.audio-specs-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 12px;
+    padding: 0 2px;
+    font-family: var(--font-pixel);
+    font-size: 12px;
+    color: var(--lcd-green);
+    line-height: 1;
+}
+
+.spec-item {
+    display: flex;
+    align-items: baseline;
+    gap: 2px;
+}
+
+.spec-value {
+    color: var(--lcd-green);
+    font-weight: bold;
+}
+
+.spec-label {
+    font-size: 10px;
+    color: #00AA00;
+}
+
+.spec-audio-mode {
+    display: flex;
+    gap: 4px;
+}
+
+.mode-tag {
+    font-size: 9px;
+    color: #222222;
+    font-family: var(--font-ui);
+    font-weight: bold;
+}
+
+.mode-tag.active {
+    color: var(--lcd-green);
+    text-shadow: 0 0 3px var(--lcd-green-glow);
+}
+
+/* Main Right Quick Window Toggles */
+.main-right-toggles {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    justify-content: center;
+}
+
+.winamp-toggle-btn {
+    width: 22px;
+    height: 22px;
+    font-size: 9px;
+    font-weight: 800;
+    font-family: var(--font-ui);
+    background: linear-gradient(180deg, var(--btn-metal-top) 0%, var(--btn-metal-mid) 50%, var(--btn-metal-bottom) 100%);
+    border-top: 1px solid var(--btn-border-light);
+    border-left: 1px solid var(--btn-border-light);
+    border-right: 1px solid var(--btn-border-dark);
+    border-bottom: 1px solid var(--btn-border-dark);
+    color: #A0A0B8;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.winamp-toggle-btn.active {
+    color: #00FF00;
+    text-shadow: 0 0 4px #00FF00;
+    border-top: 1px solid var(--btn-border-dark);
+    border-left: 1px solid var(--btn-border-dark);
+    border-right: 1px solid var(--btn-border-light);
+    border-bottom: 1px solid var(--btn-border-light);
+    background: #1A1A28;
+}
+
+.winamp-toggle-btn:active {
+    transform: translate(1px, 1px);
+}
+
+/* Volume & Balance Sliders Row */
+.sliders-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 5px;
+    background: rgba(0, 0, 0, 0.25);
+    padding: 3px 5px;
+    border-top: 1px solid var(--bevel-shadow-dark);
+    border-bottom: 1px solid var(--bevel-highlight-mid);
+}
+
+.slider-control-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+}
+
+.slider-label {
+    font-size: 8px;
+    font-weight: bold;
+    color: #9898B0;
+    text-shadow: 1px 1px 0px #000;
+}
+
+.slider-track-wrap {
+    flex: 1;
+    position: relative;
+    height: 10px;
+    display: flex;
+    align-items: center;
+}
+
+.status-led-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-left: 2px;
+}
+
+.led-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #003300;
+    border: 1px solid #001100;
+}
+
+.led-dot.active {
+    background: #00FF00;
+    box-shadow: 0 0 5px #00FF00;
+}
+
+/* Seek Bar Track Scrubber */
+.seek-bar-container {
+    margin-bottom: 6px;
+    padding: 0 1px;
+}
+
+/* Range Input Universal Reset & Winamp Hardware Styling */
+.winamp-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    outline: none;
+    cursor: pointer;
+}
+
+/* Horizontal Slider Track */
+.winamp-slider.slider-horizontal,
+.winamp-slider.slider-seek {
+    width: 100%;
+    height: 8px;
+    background: #0A0A10;
+    border-top: 1px solid #000000;
+    border-left: 1px solid #000000;
+    border-right: 1px solid #484858;
+    border-bottom: 1px solid #484858;
+    box-shadow: inset 1px 1px 2px #000;
+}
+
+/* Horizontal Slider Thumb (Chrome / Safari / Modern) */
+.winamp-slider.slider-horizontal::-webkit-slider-thumb,
+.winamp-slider.slider-seek::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 13px;
+    height: 9px;
+    background: linear-gradient(180deg, #A8A8C0 0%, #606078 40%, #383848 100%);
+    border-top: 1px solid #FFFFFF;
+    border-left: 1px solid #FFFFFF;
+    border-right: 1px solid #101018;
+    border-bottom: 1px solid #101018;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+/* Horizontal Slider Thumb (Firefox) */
+.winamp-slider.slider-horizontal::-moz-range-thumb,
+.winamp-slider.slider-seek::-moz-range-thumb {
+    width: 13px;
+    height: 9px;
+    background: linear-gradient(180deg, #A8A8C0 0%, #606078 40%, #383848 100%);
+    border-top: 1px solid #FFFFFF;
+    border-left: 1px solid #FFFFFF;
+    border-right: 1px solid #101018;
+    border-bottom: 1px solid #101018;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+/* ==========================================================================
+   HARDWARE TRANSPORT BUTTONS & CONTROLS
+   ========================================================================== */
+.transport-panel {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+}
+
+.transport-btn-group {
+    display: flex;
+    gap: 2px;
+}
+
+.transport-btn {
+    width: 23px;
+    height: 18px;
+    font-size: 8px;
+    background: linear-gradient(180deg, var(--btn-metal-top) 0%, var(--btn-metal-mid) 50%, var(--btn-metal-bottom) 100%);
+    border-top: 1px solid var(--btn-border-light);
+    border-left: 1px solid var(--btn-border-light);
+    border-right: 1px solid var(--btn-border-dark);
+    border-bottom: 1px solid var(--btn-border-dark);
+    color: #D0D0E0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+    padding: 0;
+}
+
+.transport-btn:active {
+    border-top: 1px solid var(--btn-border-dark);
+    border-left: 1px solid var(--btn-border-dark);
+    border-right: 1px solid var(--btn-border-light);
+    border-bottom: 1px solid var(--btn-border-light);
+    background: #181824;
+    transform: translate(1px, 1px);
+}
+
+.transport-icon {
+    line-height: 1;
+    font-weight: bold;
+}
+
+/* Shuffle & Repeat Buttons */
+.playback-modes-group {
+    display: flex;
+    gap: 3px;
+}
+
+.mode-btn {
+    height: 18px;
+    padding: 0 4px;
+    font-size: 8px;
+    font-weight: 700;
+    font-family: var(--font-ui);
+    background: linear-gradient(180deg, var(--btn-metal-top) 0%, var(--btn-metal-mid) 50%, var(--btn-metal-bottom) 100%);
+    border-top: 1px solid var(--btn-border-light);
+    border-left: 1px solid var(--btn-border-light);
+    border-right: 1px solid var(--btn-border-dark);
+    border-bottom: 1px solid var(--btn-border-dark);
+    color: #B0B0C4;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.mode-btn:active {
+    border-top: 1px solid var(--btn-border-dark);
+    border-left: 1px solid var(--btn-border-dark);
+    border-right: 1px solid var(--btn-border-light);
+    border-bottom: 1px solid var(--btn-border-light);
+    background: #181824;
+    transform: translate(1px, 1px);
+}
+
+.mode-led {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #003300;
+}
+
+.mode-btn.active .mode-led {
+    background: #00FF00;
+    box-shadow: 0 0 4px #00FF00;
+}
+
+.mode-btn.active .mode-text {
+    color: #00FF00;
+    text-shadow: 0 0 3px rgba(0, 255, 0, 0.5);
+}
+
+/* ==========================================================================
+   2. EQUALIZER WINDOW SPECIFICS
+   ========================================================================== */
+.eq-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    margin-bottom: 6px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--bevel-shadow-dark);
+}
+
+.eq-toggle-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.eq-toggle-btn {
+    width: 38px;
+    height: 14px;
+    font-size: 8px;
+    font-weight: bold;
+    background: linear-gradient(180deg, var(--btn-metal-top) 0%, var(--btn-metal-mid) 100%);
+    border-top: 1px solid var(--btn-border-light);
+    border-left: 1px solid var(--btn-border-light);
+    border-right: 1px solid var(--btn-border-dark);
+    border-bottom: 1px solid var(--btn-border-dark);
+    color: #C0C0D4;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0 3px;
+    gap: 3px;
+}
+
+.eq-toggle-btn.active {
+    color: #FFFFFF;
+}
+
+.eq-toggle-led {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #003300;
+}
+
+.eq-toggle-led.active {
+    background: #00FF00;
+    box-shadow: 0 0 4px #00FF00;
+}
+
+/* EQ Curve LCD screen */
+.eq-curve-screen {
+    width: 112px;
+    height: 38px;
+    background: #000000;
+    border-top: 1px solid #000;
+    border-left: 1px solid #000;
+    border-right: 1px solid #444455;
+    border-bottom: 1px solid #444455;
+    overflow: hidden;
+    position: relative;
+    box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+#canvas-eq-curve {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: pixelated;
+}
+
+/* Presets Dropdown */
+.eq-presets-wrapper {
+    flex: 1;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.winamp-select {
+    width: 82px;
+    height: 20px;
+    background: linear-gradient(180deg, var(--btn-metal-top) 0%, var(--btn-metal-mid) 100%);
+    border-top: 1px solid var(--btn-border-light);
+    border-left: 1px solid var(--btn-border-light);
+    border-right: 1px solid var(--btn-border-dark);
+    border-bottom: 1px solid var(--btn-border-dark);
+    color: #E0E0F0;
+    font-size: 8px;
+    font-weight: bold;
+    font-family: var(--font-ui);
+    padding: 1px 2px;
+    outline: none;
+    cursor: pointer;
+}
+
+/* Equalizer Sliders Container */
+.eq-sliders-container {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 4px 2px 2px 2px;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(0, 0, 0, 0.4);
+}
+
+.eq-slider-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    width: 18px;
+}
+
+.preamp-col {
+    width: 32px;
+    border-right: 1px solid #303044;
+    padding-right: 2px;
+}
+
+.eq-db-label {
+    font-size: 6px;
+    font-family: var(--font-ui);
+    font-weight: bold;
+    color: #808098;
+    line-height: 1;
+}
+
+.eq-bands-group {
+    flex: 1;
+    display: flex;
+    justify-content: space-between;
+}
+
+.eq-vertical-track-wrap {
+    height: 56px;
+    width: 10px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 2px 0;
+}
+
+/* Vertical Slider Input */
+.winamp-slider.slider-vertical {
+    -webkit-appearance: slider-vertical;
+    writing-mode: bt-lr;
+    width: 10px;
+    height: 56px;
+    background: #08080C;
+    border-top: 1px solid #000;
+    border-left: 1px solid #000;
+    border-right: 1px solid #444455;
+    border-bottom: 1px solid #444455;
+}
+
+.winamp-slider.slider-vertical::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 11px;
+    height: 9px;
+    background: linear-gradient(180deg, #A8A8C0 0%, #606078 40%, #383848 100%);
+    border-top: 1px solid #FFFFFF;
+    border-left: 1px solid #FFFFFF;
+    border-right: 1px solid #101018;
+    border-bottom: 1px solid #101018;
+    cursor: pointer;
+}
+
+.winamp-slider.slider-vertical::-moz-range-thumb {
+    width: 11px;
+    height: 9px;
+    background: linear-gradient(180deg, #A8A8C0 0%, #606078 40%, #383848 100%);
+    border-top: 1px solid #FFFFFF;
+    border-left: 1px solid #FFFFFF;
+    border-right: 1px solid #101018;
+    border-bottom: 1px solid #101018;
+    cursor: pointer;
+}
+
+.eq-band-label {
+    font-size: 7px;
+    font-weight: bold;
+    font-family: var(--font-ui);
+    color: #9898B0;
+    margin-top: 2px;
+    text-align: center;
+    line-height: 1;
+}
+
+.preamp-name {
+    font-size: 7px;
+    color: #C2A45D;
+}
+
+/* ==========================================================================
+   3. PLAYLIST WINDOW SPECIFICS
+   ========================================================================== */
+.playlist-container {
+    background: var(--pl-bg);
+    border-top: 2px solid var(--bevel-shadow-deep);
+    border-left: 2px solid var(--bevel-shadow-dark);
+    border-right: 1px solid var(--bevel-highlight-mid);
+    border-bottom: 1px solid var(--bevel-highlight-bright);
+    height: 130px;
+    overflow-y: scroll;
+    overflow-x: hidden;
+    margin-bottom: 4px;
+    box-shadow: inset 1px 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+/* Classic Winamp Scrollbar */
+.playlist-container::-webkit-scrollbar {
+    width: 8px;
+    background: #000000;
+}
+
+.playlist-container::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #585878 0%, #303044 100%);
+    border-top: 1px solid #8888AA;
+    border-left: 1px solid #8888AA;
+    border-right: 1px solid #101018;
+    border-bottom: 1px solid #101018;
+}
+
+.playlist-table {
+    list-style: none;
+    width: 100%;
+    font-family: var(--font-pixel);
+    font-size: 14px;
+    line-height: 1.25;
+}
+
+.playlist-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1px 4px;
+    color: var(--pl-text);
+    cursor: pointer;
+    border-bottom: 1px solid #080808;
+    white-space: nowrap;
+}
+
+.playlist-item:hover {
+    background: var(--pl-hover-bg);
+}
+
+.playlist-item .pl-num {
+    width: 18px;
+    color: #00AA00;
+}
+
+.playlist-item .pl-title {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 0 4px;
+}
+
+.playlist-item .pl-time {
+    color: #00AA00;
+}
+
+/* Active / Playing Track Row */
+.playlist-item.active-track {
+    background: var(--pl-active-bg);
+    color: var(--pl-active-text);
+    text-shadow: 1px 1px 0px #000;
+}
+
+.playlist-item.active-track .pl-num {
+    color: #FFFF88;
+}
+
+.playlist-item.active-track .pl-title {
+    color: #FFFFFF;
+    font-weight: bold;
+}
+
+.playlist-item.active-track .pl-time {
+    color: var(--pl-active-time);
+    font-weight: bold;
+}
+
+/* Playlist Footer Controls */
+.playlist-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.pl-actions-group {
+    display: flex;
+    justify-content: space-between;
+    gap: 2px;
+}
+
+.pl-btn {
+    flex: 1;
+    height: 16px;
+    font-size: 8px;
+    font-weight: bold;
+    font-family: var(--font-ui);
+    background: linear-gradient(180deg, var(--btn-metal-top) 0%, var(--btn-metal-mid) 100%);
+    border-top: 1px solid var(--btn-border-light);
+    border-left: 1px solid var(--btn-border-light);
+    border-right: 1px solid var(--btn-border-dark);
+    border-bottom: 1px solid var(--btn-border-dark);
+    color: #D0D0E0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 2px;
+}
+
+.pl-btn:active {
+    border-top: 1px solid var(--btn-border-dark);
+    border-left: 1px solid var(--btn-border-dark);
+    border-right: 1px solid var(--btn-border-light);
+    border-bottom: 1px solid var(--btn-border-light);
+    background: #181824;
+    transform: translate(1px, 1px);
+}
+
+.pl-status-info {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background: #000000;
+    border: 1px solid #181824;
+    padding: 1px 4px;
+    font-family: var(--font-pixel);
+    font-size: 13px;
+    color: var(--lcd-green);
+}
+
+.pl-time-track {
+    color: #00FF00;
+}
+
+.pl-time-divider {
+    color: #006600;
+}
+
+.pl-time-total {
+    color: #00CC00;
+}
+
+.pl-mini-transport {
+    display: flex;
+    justify-content: space-between;
+    gap: 2px;
+}
+
+.pl-mini-btn {
+    flex: 1;
+    height: 14px;
+    font-size: 7px;
+    background: linear-gradient(180deg, var(--btn-metal-top) 0%, var(--btn-metal-mid) 100%);
+    border-top: 1px solid var(--btn-border-light);
+    border-left: 1px solid var(--btn-border-light);
+    border-right: 1px solid var(--btn-border-dark);
+    border-bottom: 1px solid var(--btn-border-dark);
+    color: #C0C0D4;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pl-mini-btn:active {
+    border-top: 1px solid var(--btn-border-dark);
+    border-left: 1px solid var(--btn-border-dark);
+    border-right: 1px solid var(--btn-border-light);
+    border-bottom: 1px solid var(--btn-border-light);
+    background: #181824;
+    transform: translate(1px, 1px);
+}
+
+.pl-right-opts {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+}
+
+.resize-grip {
+    width: 10px;
+    height: 10px;
+    background: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 2px,
+        #78789A 2px,
+        #78789A 3px
+    );
+    cursor: nwse-resize;
+}

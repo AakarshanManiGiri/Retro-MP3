@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Winamp 2.91 - Old School MP3 Player</title>
+    <meta name="description" content="Classic skeuomorphic 90s Winamp 2.x MP3 Player built with Web Audio API, 10-band Graphic Equalizer, Spectrum Visualizer, and interactive Playlist.">
+    <!-- Google Fonts for Retro VFD/LCD, Pixel Marquee and Classic UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&family=Orbitron:wght@600;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles/winamp.css">
+</head>
+<body>
+    <div class="winamp-workspace">
+        <main class="winamp-container" id="winamp-app" role="application" aria-label="Winamp MP3 Player">
+            
+            <!-- ============================================================ -->
+            <!-- 1. MAIN PLAYER WINDOW                                        -->
+            <!-- ============================================================ -->
+            <section class="winamp-window" id="main-window" aria-label="Main Audio Player">
+                <!-- Titlebar -->
+                <header class="window-titlebar" id="main-titlebar" data-window-id="main">
+                    <div class="titlebar-left">
+                        <span class="winamp-lightning-icon" title="Winamp ⚡">⚡</span>
+                        <h1 class="window-title">WINAMP</h1>
+                    </div>
+                    <div class="window-controls no-drag">
+                        <button class="winamp-win-btn btn-min no-drag" id="btn-main-min" title="Minimize" aria-label="Minimize">_</button>
+                        <button class="winamp-win-btn btn-mode no-drag" id="btn-main-mode" title="Window Shade Mode" aria-label="Toggle Window Shade">▲</button>
+                        <button class="winamp-win-btn btn-close no-drag" id="btn-main-close" title="Close" aria-label="Close">✕</button>
+                    </div>
+                </header>
+
+                <div class="window-body main-body">
+                    <!-- Top Section: LCD Display Screen & Indicators -->
+                    <div class="main-display-section">
+                        <!-- Left LCD screen -->
+                        <div class="lcd-screen" id="main-lcd">
+                            <div class="lcd-top-row">
+                                <!-- Status LEDs & 7-Segment Clock -->
+                                <div class="playback-indicator-group">
+                                    <div class="indicator-led led-play" id="led-play-indicator" title="Play Status">▶</div>
+                                    <div class="indicator-led led-pause" id="led-pause-indicator" title="Pause Status">❚❚</div>
+                                </div>
+                                <div class="timer-container" title="Elapsed Time (Click to toggle Remaining)">
+                                    <span class="timer-minus" id="timer-minus-sign"></span>
+                                    <div class="digital-clock" id="digital-clock">00:00</div>
+                                </div>
+                                <!-- Spectrum Analyzer Canvas -->
+                                <div class="spectrum-box">
+                                    <canvas id="canvas-spectrum" width="76" height="34" aria-label="Audio Spectrum Visualizer"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- Marquee Track Title Display -->
+                            <div class="marquee-container" id="marquee-box" title="Current Track Title">
+                                <div class="track-marquee" id="track-marquee">
+                                    <span class="marquee-text" id="marquee-text">4. Crusher-P - Echo (3:34) *** WINAMP 2.91 - IT REALLY WHIPS THE LLAMA'S ASS! ***</span>
+                                </div>
+                            </div>
+
+                            <!-- Audio Specs: KBPS, KHZ, STEREO/MONO -->
+                            <div class="audio-specs-row">
+                                <div class="spec-item spec-kbps"><span class="spec-value" id="spec-kbps">128</span> <span class="spec-label">kbps</span></div>
+                                <div class="spec-item spec-khz"><span class="spec-value" id="spec-khz">48</span> <span class="spec-label">kHz</span></div>
+                                <div class="spec-audio-mode">
+                                    <span class="mode-tag mode-mono" id="mode-mono">MONO</span>
+                                    <span class="mode-tag mode-stereo active" id="mode-stereo">STEREO</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Controls: Clutter Bar / Quick Window Toggles -->
+                        <div class="main-right-toggles">
+                            <button class="winamp-toggle-btn active" id="btn-eq-toggle" title="Toggle Equalizer Window (Alt+G)">EQ</button>
+                            <button class="winamp-toggle-btn active" id="btn-pl-toggle" title="Toggle Playlist Window (Alt+E)">PL</button>
+                        </div>
+                    </div>
+
+                    <!-- Middle Section: Volume & Balance Sliders -->
+                    <div class="sliders-row">
+                        <!-- Volume slider -->
+                        <div class="slider-control-group volume-group">
+                            <label for="slider-volume" class="slider-label">VOL</label>
+                            <div class="slider-track-wrap">
+                                <input type="range" id="slider-volume" min="0" max="100" value="78" class="winamp-slider slider-horizontal" aria-label="Volume Slider">
+                            </div>
+                        </div>
+                        <!-- Balance slider -->
+                        <div class="slider-control-group balance-group">
+                            <label for="slider-balance" class="slider-label">BAL</label>
+                            <div class="slider-track-wrap">
+                                <input type="range" id="slider-balance" min="-100" max="100" value="0" class="winamp-slider slider-horizontal" aria-label="Balance Slider">
+                            </div>
+                        </div>
+                        <!-- Mono/Stereo Light Indicator -->
+                        <div class="status-led-box" title="Audio Output Active">
+                            <span class="led-dot active" id="led-audio-active"></span>
+                        </div>
+                    </div>
+
+                    <!-- Track Seek Scrubber Bar -->
+                    <div class="seek-bar-container">
+                        <input type="range" id="slider-seek" min="0" max="100" value="0" step="0.1" class="winamp-slider slider-seek" aria-label="Track Position Seek Bar">
+                    </div>
+
+                    <!-- Bottom Section: Hardware Transport Buttons & Extra Controls -->
+                    <div class="transport-panel">
+                        <!-- Main Transport Button Group -->
+                        <div class="transport-btn-group" role="group" aria-label="Playback Controls">
+                            <button class="transport-btn btn-prev" id="btn-prev" title="Previous Track (Z)" aria-label="Previous Track">
+                                <span class="transport-icon">|&#9664;&#9664;</span>
+                            </button>
+                            <button class="transport-btn btn-play" id="btn-play" title="Play (X)" aria-label="Play">
+                                <span class="transport-icon">&#9654;</span>
+                            </button>
+                            <button class="transport-btn btn-pause" id="btn-pause" title="Pause (C)" aria-label="Pause">
+                                <span class="transport-icon">&#10074;&#10074;</span>
+                            </button>
+                            <button class="transport-btn btn-stop" id="btn-stop" title="Stop (V)" aria-label="Stop">
+                                <span class="transport-icon">&#9632;</span>
+                            </button>
+                            <button class="transport-btn btn-next" id="btn-next" title="Next Track (B)" aria-label="Next Track">
+                                <span class="transport-icon">&#9654;&#9654;|</span>
+                            </button>
+                            <button class="transport-btn btn-open" id="btn-open" title="Open File / Eject (L)" aria-label="Open File">
+                                <span class="transport-icon">&#9167;</span>
+                            </button>
+                        </div>
+
+                        <!-- Shuffle & Repeat Toggles -->
+                        <div class="playback-modes-group">
+                            <button class="mode-btn" id="btn-shuffle" title="Toggle Shuffle (S)" aria-pressed="false">
+                                <span class="mode-text">SHUFFLE</span>
+                                <span class="mode-led" id="led-shuffle"></span>
+                            </button>
+                            <button class="mode-btn" id="btn-repeat" title="Toggle Repeat (R)" aria-pressed="false">
+                                <span class="mode-text">REPEAT</span>
+                                <span class="mode-led" id="led-repeat"></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- 2. EQUALIZER WINDOW                                          -->
+            <!-- ============================================================ -->
+            <section class="winamp-window" id="equalizer-window" aria-label="Graphic Equalizer">
+                <!-- Titlebar -->
+                <header class="window-titlebar" id="eq-titlebar" data-window-id="eq">
+                    <div class="titlebar-left">
+                        <span class="winamp-eq-icon">🎚</span>
+                        <h2 class="window-title">WINAMP EQUALIZER</h2>
+                    </div>
+                    <div class="window-controls no-drag">
+                        <button class="winamp-win-btn btn-mode no-drag" id="btn-eq-mode" title="Window Shade Mode" aria-label="Toggle Equalizer Shade">▲</button>
+                        <button class="winamp-win-btn btn-close no-drag" id="btn-eq-close" title="Close Equalizer" aria-label="Close Equalizer">✕</button>
+                    </div>
+                </header>
+
+                <div class="window-body eq-body">
+                    <!-- Top Bar: ON, AUTO, Spline Canvas, PRESETS -->
+                    <div class="eq-top-bar">
+                        <div class="eq-toggle-group">
+                            <button class="eq-toggle-btn active" id="btn-eq-on" aria-pressed="true">
+                                <span class="eq-toggle-led active" id="led-eq-on"></span>
+                                <span class="eq-toggle-text">ON</span>
+                            </button>
+                            <button class="eq-toggle-btn" id="btn-eq-auto" aria-pressed="false">
+                                <span class="eq-toggle-led" id="led-eq-auto"></span>
+                                <span class="eq-toggle-text">AUTO</span>
+                            </button>
+                        </div>
+
+                        <!-- EQ Response Curve LCD Screen -->
+                        <div class="eq-curve-screen" id="eq-curve-box" title="Equalizer Frequency Response Curve">
+                            <canvas id="canvas-eq-curve" width="112" height="38" aria-label="EQ Response Curve Display"></canvas>
+                        </div>
+
+                        <!-- Presets Dropdown Menu -->
+                        <div class="eq-presets-wrapper">
+                            <select class="winamp-select" id="select-presets" aria-label="EQ Presets">
+                                <option value="flat">PRESETS: Flat</option>
+                                <option value="rock">Rock</option>
+                                <option value="techno">Techno</option>
+                                <option value="pop">Pop</option>
+                                <option value="club">Club</option>
+                                <option value="full-bass">Full Bass</option>
+                                <option value="soft">Soft</option>
+                                <option value="classical">Classical</option>
+                                <option value="treble-boost">Treble Boost</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Equalizer Sliders Area -->
+                    <div class="eq-sliders-container">
+                        <!-- Preamp Slider -->
+                        <div class="eq-slider-col preamp-col">
+                            <span class="eq-db-label top-label">+12dB</span>
+                            <div class="eq-vertical-track-wrap">
+                                <input type="range" id="slider-preamp" min="-12" max="12" value="0" step="0.5" class="winamp-slider slider-vertical" aria-label="Preamp Slider" orient="vertical">
+                            </div>
+                            <span class="eq-db-label center-label">0dB</span>
+                            <span class="eq-db-label bottom-label">-12dB</span>
+                            <span class="eq-band-label preamp-name">PREAMP</span>
+                        </div>
+
+                        <!-- 10 Frequency Band Sliders -->
+                        <div class="eq-bands-group">
+                            <div class="eq-slider-col" data-freq="70">
+                                <div class="eq-vertical-track-wrap">
+                                    <input type="range" class="winamp-slider slider-vertical eq-band-slider" data-band="0" min="-12" max="12" value="0" step="0.5" aria-label="70Hz EQ Band" orient="vertical">
+                                </div>
+                                <span class="eq-band-label">70</span>
+                            </div>
+
+                            <div class="eq-slider-col" data-freq="180">
+                                <div class="eq-vertical-track-wrap">
+                                    <input type="range" class="winamp-slider slider-vertical eq-band-slider" data-band="1" min="-12" max="12" value="0" step="0.5" aria-label="180Hz EQ Band" orient="vertical">
+                                </div>
+                                <span class="eq-band-label">180</span>
+                            </div>
+
+                            <div class="eq-slider-col" data-freq="320">
+                                <div class="eq-vertical-track-wrap">
+                                    <input type="range" class="winamp-slider slider-vertical eq-band-slider" data-band="2" min="-12" max="12" value="0" step="0.5" aria-label="320Hz EQ Band" orient="vertical">
+                                </div>
+                                <span class="eq-band-label">320</span>
+                            </div>
+
+                            <div class="eq-slider-col" data-freq="600">
+                                <div class="eq-vertical-track-wrap">
+                                    <input type="range" class="winamp-slider slider-vertical eq-band-slider" data-band="3" min="-12" max="12" value="0" step="0.5" aria-label="600Hz EQ Band" orient="vertical">
+                                </div>
+                                <span class="eq-band-label">600</span>
+                            </div>
+
+                            <div class="eq-slider-col" data-freq="1000">
+                                <div class="eq-vertical-track-wrap">
+                                    <input type="range" class="winamp-slider slider-vertical eq-band-slider" data-band="4" min="-12" max="12" value="0" step="0.5" aria-label="1kHz EQ Band" orient="vertical">
+                                </div>
+                                <span class="eq-band-label">1K</span>
+                            </div>
+
+                            <div class="eq-slider-col" data-freq="3000">
+                                <div class="eq-vertical-track-wrap">
+                                    <input type="range" class="winamp-slider slider-vertical eq-band-slider" data-band="5" min="-12" max="12" value="0" step="0.5" aria-label="3kHz EQ Band" orient="vertical">
+                                </div>
+                                <span class="eq-band-label">3K</span>
+                            </div>
+
+                            <div class="eq-slider-col" data-freq="6000">
+                                <div class="eq-vertical-track-wrap">
+                                    <input type="range" class="winamp-slider slider-vertical eq-band-slider" data-band="6" min="-12" max="12" value="0" step="0.5" aria-label="6kHz EQ Band" orient="vertical">
+                                </div>
+                                <span class="eq-band-label">6K</span>
+                            </div>
+
+                            <div class="eq-slider-col" data-freq="12000">
+                                <div class="eq-vertical-track-wrap">
+                                    <input type="range" class="winamp-slider slider-vertical eq-band-slider" data-band="7" min="-12" max="12" value="0" step="0.5" aria-label="12kHz EQ Band" orient="vertical">
+                                </div>
+                                <span class="eq-band-label">12K</span>
+                            </div>
+
+                            <div class="eq-slider-col" data-freq="14000">
+                                <div class="eq-vertical-track-wrap">
+                                    <input type="range" class="winamp-slider slider-vertical eq-band-slider" data-band="8" min="-12" max="12" value="0" step="0.5" aria-label="14kHz EQ Band" orient="vertical">
+                                </div>
+                                <span class="eq-band-label">14K</span>
+                            </div>
+
+                            <div class="eq-slider-col" data-freq="16000">
+                                <div class="eq-vertical-track-wrap">
+                                    <input type="range" class="winamp-slider slider-vertical eq-band-slider" data-band="9" min="-12" max="12" value="0" step="0.5" aria-label="16kHz EQ Band" orient="vertical">
+                                </div>
+                                <span class="eq-band-label">16K</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- 3. PLAYLIST WINDOW                                           -->
+            <!-- ============================================================ -->
+            <section class="winamp-window" id="playlist-window" aria-label="Playlist Editor">
+                <!-- Titlebar -->
+                <header class="window-titlebar" id="pl-titlebar" data-window-id="pl">
+                    <div class="titlebar-left">
+                        <span class="winamp-pl-icon">📜</span>
+                        <h2 class="window-title">WINAMP PLAYLIST</h2>
+                    </div>
+                    <div class="window-controls no-drag">
+                        <button class="winamp-win-btn btn-mode no-drag" id="btn-pl-mode" title="Window Shade Mode" aria-label="Toggle Playlist Shade">▲</button>
+                        <button class="winamp-win-btn btn-close no-drag" id="btn-pl-close" title="Close Playlist" aria-label="Close Playlist">✕</button>
+                    </div>
+                </header>
+
+                <div class="window-body pl-body">
+                    <!-- Playlist Table Box -->
+                    <div class="playlist-container" id="playlist-container">
+                        <ul class="playlist-table" id="playlist-table" role="listbox" aria-label="Track List">
+                            <li class="playlist-item" data-index="0" role="option" aria-selected="false">
+                                <span class="pl-num">1.</span>
+                                <span class="pl-title">Mori Calliope - Go-Getters</span>
+                                <span class="pl-time">3:15</span>
+                            </li>
+                            <li class="playlist-item" data-index="1" role="option" aria-selected="false">
+                                <span class="pl-num">2.</span>
+                                <span class="pl-title">CircusP - Goodbye</span>
+                                <span class="pl-time">3:45</span>
+                            </li>
+                            <li class="playlist-item" data-index="2" role="option" aria-selected="false">
+                                <span class="pl-num">3.</span>
+                                <span class="pl-title">AmaLee - Siren</span>
+                                <span class="pl-time">3:20</span>
+                            </li>
+                            <li class="playlist-item active-track" data-index="3" role="option" aria-selected="true">
+                                <span class="pl-num">4.</span>
+                                <span class="pl-title">Crusher-P - Echo</span>
+                                <span class="pl-time">3:34</span>
+                            </li>
+                            <li class="playlist-item" data-index="4" role="option" aria-selected="false">
+                                <span class="pl-num">5.</span>
+                                <span class="pl-title">M83 - Midnight City</span>
+                                <span class="pl-time">4:03</span>
+                            </li>
+                            <li class="playlist-item" data-index="5" role="option" aria-selected="false">
+                                <span class="pl-num">6.</span>
+                                <span class="pl-title">Sunnexo - Please Wait</span>
+                                <span class="pl-time">2:48</span>
+                            </li>
+                            <li class="playlist-item" data-index="6" role="option" aria-selected="false">
+                                <span class="pl-num">7.</span>
+                                <span class="pl-title">Omaru Polka - Persona</span>
+                                <span class="pl-time">3:52</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Playlist Utility & Status Footer -->
+                    <footer class="playlist-footer">
+                        <!-- Left Action Buttons: +ADD, -REM, SEL, MISC -->
+                        <div class="pl-actions-group">
+                            <button class="pl-btn" id="btn-pl-add" title="Add File to Playlist">+ ADD</button>
+                            <button class="pl-btn" id="btn-pl-rem" title="Remove Track from Playlist">- REM</button>
+                            <button class="pl-btn" id="btn-pl-sel" title="Select All / Invert">SEL</button>
+                            <button class="pl-btn" id="btn-pl-misc" title="Miscellaneous Options">MISC</button>
+                        </div>
+
+                        <!-- Center Info: Total Play Time -->
+                        <div class="pl-status-info">
+                            <span class="pl-time-track" id="pl-track-time">03:34</span>
+                            <span class="pl-time-divider">/</span>
+                            <span class="pl-time-total" id="pl-total-time">24:37</span>
+                        </div>
+
+                        <!-- Mini Transport Controls -->
+                        <div class="pl-mini-transport">
+                            <button class="pl-mini-btn" id="btn-pl-prev" title="Previous Track">|&#9664;</button>
+                            <button class="pl-mini-btn" id="btn-pl-play" title="Play Track">&#9654;</button>
+                            <button class="pl-mini-btn" id="btn-pl-pause" title="Pause Track">&#10074;&#10074;</button>
+                            <button class="pl-mini-btn" id="btn-pl-stop" title="Stop Track">&#9632;</button>
+                            <button class="pl-mini-btn" id="btn-pl-next" title="Next Track">&#9654;|</button>
+                            <button class="pl-mini-btn" id="btn-pl-eject" title="Eject / Open File">&#9167;</button>
+                        </div>
+
+                        <!-- Right Options & Resize Handle -->
+                        <div class="pl-right-opts">
+                            <button class="pl-btn" id="btn-pl-list-opts" title="List Options">LIST OPTS</button>
+                            <div class="resize-grip" title="Resize Playlist"></div>
+                        </div>
+                    </footer>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Hidden File Input for MP3/WAV/Audio loading -->
+    <input type="file" id="file-input" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac" multiple style="display:none;" aria-hidden="true">
+
+    <!-- Scripts will be loaded in subsequent tasks -->
+    <script type="module" src="src/app.js"></script>
+</body>
+</html>

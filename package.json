@@ -1,0 +1,66 @@
+{
+  "name": "winamp-mp3-player",
+  "version": "2.0.0",
+  "description": "Skeuomorphic Winamp 2.x Audio Player Desktop Application",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node -e \"['main.js', 'preload.js', 'src/app.js', 'src/audioEngine.js', 'src/electronBridge.js', 'src/eqRenderer.js', 'src/playlist.js', 'src/spectrumRenderer.js', 'src/windowManager.js'].forEach(f => require('child_process').execSync('node -c ' + f))\"",
+    "build": "electron-builder --win",
+    "build:portable": "electron-builder --win portable",
+    "build:installer": "electron-builder --win nsis",
+    "build:dir": "electron-builder --win dir",
+    "pack": "electron-packager . Winamp --platform=win32 --arch=x64 --overwrite"
+  },
+  "build": {
+    "appId": "com.oldschoolmp3.player",
+    "productName": "Old School MP3 Player",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "src/**/*",
+      "styles/**/*",
+      "Icon.png",
+      "icon.ico"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Old School MP3 Player",
+      "installerIcon": "icon.ico",
+      "uninstallerIcon": "icon.ico"
+    },
+    "portable": {
+      "artifactName": "${productName} Portable.${ext}"
+    }
+  },
+  "keywords": [
+    "winamp",
+    "mp3",
+    "player",
+    "retro",
+    "skeuomorphic",
+    "audio",
+    "electron"
+  ],
+  "author": "Winamp Dev",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^34.0.0",
+    "electron-builder": "^26.15.3",
+    "png-to-ico": "^3.0.2"
+  }
+}
